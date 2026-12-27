@@ -15,6 +15,21 @@
 - **请自备一份离线备份**（U 盘或密码管理器）。私钥丢失后无法再签出能被现有板子接受的 OTA，只能重新生成密钥并再整机重烧一次。
 - 任何签过 OTA 的电脑都不要随手把 `keys/` 目录打包发给别人。
 
+### 备份与恢复
+
+```powershell
+# 备份（示例：带日期的独立目录 + 校验和）
+$bk = "D:\buddy\backups\PrintBridge-signing-$(Get-Date -Format yyyy-MM-dd)"
+New-Item -ItemType Directory -Force $bk | Out-Null
+Copy-Item D:\workbuddy\ESP32\keys\printbridge-*.pem $bk
+Get-FileHash "$bk\printbridge-private.pem" -Algorithm SHA256 | Out-File -Encoding utf8 "$bk\SHA256SUMS.txt"
+
+# 恢复（把备份的两个 pem 拷回 keys 目录）
+Copy-Item "$bk\printbridge-private.pem","$bk\printbridge-public.pem" D:\workbuddy\ESP32\keys\
+```
+
+备份后可用 `Get-FileHash` 记录私钥 SHA-256，并再拷一份 zip 到 U 盘等离线介质。私钥未换、公钥未换时，恢复备份即可继续签；只有重新生成密钥才需要重编并整机重烧。
+
 ## 2. 为什么换完必须重烧一次
 
 固件验签用的是**编译时嵌进固件的公钥**（`main/release.pem`）和 **APP 描述里的工程名**（`hpm1005mfplan`）：
@@ -33,6 +48,19 @@
 ```bat
 set PY=D:\Espressif\Tools\python_env\idf5.5_py3.11_env\Scripts\python.exe
 ```
+
+### 准备：加载 ESP-IDF 环境（Windows PowerShell）
+
+`idf.py` 需先激活 ESP-IDF 环境；每次新开 PowerShell 窗口执行一次：
+
+```powershell
+$env:PATH = "D:\Espressif\Tools\python_env\idf5.5_py3.11_env\Scripts;" + $env:PATH
+$env:IDF_TOOLS_PATH = "D:\Espressif\Tools"
+. "D:\Espressif\Tools\frameworks\esp-idf-v5.5.7\export.ps1"
+Set-Location D:\workbuddy\ESP32\fork-PrintBridge
+```
+
+之后 `python package.py`、`idf.py ... build`、`python tools\sign_ota.py`、`python tools\verify_ota.py ...` 均可直接执行。
 
 ### ① 改版本号
 
