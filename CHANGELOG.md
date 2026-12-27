@@ -7,6 +7,9 @@
 - 新增 `tests/xqx.c` 帧结构验证器（含空白页与多段随机纹理页）、`docs/M1005-XQX.md` 使用说明，并更新驱动表、机型表与致谢。
 - XQX 输出已与 OpenPrinting `foo2xqx` 逐字节对拍一致；兼容 ESP-IDF 5.5.3 / 5.5.7（顺带修复 `ota_verify.h` 在新版 GCC 下的截断告警）。
 - 配网热点由 `HP1020-Setup` 更名为 `AirPrint-Setup`（固定名 `PB_FIXED_APNAME`，随机名前缀同步改为 `AirPrint-XXXX`）；网页前端、安装/升级说明与安装助手中的提示文字一并更新。热点密码与网页访问码不变（`12345678`）。
+- 移除「支持作者 / 微信赞赏」入口、赞赏弹窗、`/bingo-wechat.jpg` 路由与内嵌图片（`assets/bingo-wechat.jpg`、`docs/coffee.md`、`.github/FUNDING.yml`），固件不再包含赞赏图片资源。
+- 在线更新默认源由 `DWCD-Bingo/ESP32-PrintBridge` 改为 `Bet5521/ESP32-PrintBridge`，更新源输入框提示与 README 说明同步更新。
+- mDNS 主机名由 `hp1020-s3` 改为 `hp`，配网成功页提示的局域网地址改为 `http://hp.local/`。
 
 ## 许可变更（未发布）
 

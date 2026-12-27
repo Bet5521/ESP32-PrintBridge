@@ -35,14 +35,6 @@ label.chk span{flex:1}
 #otaBar{height:100%;width:0;background:#00856a;border-radius:99px;transition:width .4s ease}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#dlSpin,#otaSpin{animation:none}.dlBox,#dlIcon,#otaIcon{animation:none}}
-#supportFoot{margin:22px 0 0;text-align:center}
-#supportOpen{width:auto;color:#694511;background:#fff5dd;border:1px solid #e6d4ac;padding:8px 20px;border-radius:24px;font-size:15px}
-#supportBox{width:min(360px,92vw);max-height:92vh;max-height:92dvh;overflow:auto;padding:22px;border:0;border-radius:22px;color:#172f3e;text-align:center;box-shadow:0 18px 68px #10283240}
-#supportBox::backdrop{background:rgb(9 27 34 / 52%)}
-#supportBox h3{margin:0 0 8px;font-size:19px}
-#supportBox p{font-size:15px;line-height:1.6}
-#supportBox img{display:block;width:min(100%,290px,47vh);height:auto;aspect-ratio:1;margin:14px auto 8px;border-radius:12px}
-#supportClose{margin:14px 0 0;background:#edf2f4;color:#153949}
 </style>
 <small>ESP32-S3　 /　局域网打印 · V{{PROJECT_VER}} · 正式版</small><h1>PrintBridge <small> / 局域网打印</small></h1>
 <section id="login"><h3>连接打印机</h3><input id="key" type="password" autocomplete="off" placeholder="输入打印访问码"><button id="enter">进入</button><span id="err"></span><small class="hint">输对一次后，本设备会自动记住访问码。</small></section>
@@ -77,19 +69,11 @@ label.chk span{flex:1}
 <input id="release" type="file" accept=".ota"><button id="upgrade" disabled>验证并安装</button>
 </details>
 <details><summary>更新源设置（高级）</summary>
-<input id="otaSrc" placeholder="默认：GitHub 仓库 DWCD-Bingo/ESP32-PrintBridge 最新 Release" autocapitalize="none" autocorrect="off" spellcheck="false">
+<input id="otaSrc" placeholder="默认：GitHub 仓库 Bet5521/ESP32-PrintBridge 最新 Release" autocapitalize="none" autocorrect="off" spellcheck="false">
 <small>留空使用默认 GitHub 仓库；也可填写其他 GitHub Releases API 地址、镜像或 .ota 直链，适合 fork 或自建服务器。</small>
 </details>
 </details></section>
 <small>可断开并重新连接 USB 打印机。惠普 1018 / 1020 首次打印前需上传启动固件（约 42 秒）；HP 1022 无需上传。传输完成后请检查实际出纸。</small>
-<footer id="supportFoot"><button id="supportOpen" type="button" aria-haspopup="dialog">☕ 支持作者</button></footer>
-<dialog id="supportBox" aria-labelledby="supportTitle">
- <h3 id="supportTitle">请导演 BINGO 喝杯咖啡</h3>
- <p>老打印机又派上用场了？<br>谢谢你支持我继续适配更多老打印机。</p>
- <img id="supportImage" alt="导演 BINGO 的微信赞赏码" width="1152" height="1152">
- <small>微信扫一扫，或保存图片后从微信相册识别。<br>赞赏随心，所有打印功能免费使用。</small>
- <button id="supportClose" type="button" autofocus>返回打印</button>
-</dialog>
 <div id="dlMask" hidden role="dialog" aria-modal="true" aria-labelledby="dlTitle" aria-describedby="dlText">
  <div class="dlBox" id="dlBox">
   <div id="dlSpin" role="status" aria-label="正在下载"></div>
@@ -118,21 +102,7 @@ label.chk span{flex:1}
 const $=id=>document.getElementById(id),say=s=>$('msg').textContent=s;
 let key='',loggedIn=false,ok=false,busy=false,rendered=false,doc=null,ver=0,apname='AirPrint-Setup';
 /*PANEL*/
-const supportBox=$('supportBox');
-$('supportOpen').onclick=()=>{
- if(!loggedIn||supportBox.open)return;
- if(typeof supportBox.showModal!=='function'){window.open('/bingo-wechat.jpg','_blank','noopener');return}
- if(!$('supportImage').src)$('supportImage').src='/bingo-wechat.jpg';
- supportBox.showModal();
-};
-$('supportClose').onclick=()=>supportBox.close();
-supportBox.onclick=e=>{
- if(e.target!==supportBox)return;
- const r=supportBox.getBoundingClientRect();
- if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)supportBox.close();
-};
 function signOut(){
- if(supportBox.open)supportBox.close();
  key='';loggedIn=false;ok=false;
  if(batch)batch.cancel=true;
  $('key').value='';$('login').hidden=false;$('panel').hidden=true;
@@ -210,7 +180,7 @@ function reportWifi(v){
  const labels={online:'已连接',idle:'未配置家庭 Wi-Fi',joining:'正在连接',dhcp:'正在获取 IP 地址',retry:'连接失败，正在重试'};
  $('phase').textContent=(labels[v.phase]||'检查连接中')+(name?' · '+name:'');
  $('banner').className=success?'yes':v.phase==='retry'?'bad':'wait';
- $('lan').textContent=success?'手机或电脑切回家庭 Wi-Fi 后打开下方地址，也可访问 http://hp1020-s3.local/。':v.phase==='retry'?(failures[v.reason]||'请检查网络设置')+'（'+v.reason+'）':v.phase==='dhcp'&&v.elapsed>20?'路由器还没分配地址，请检查 DHCP。':'请等到出现局域网 IP 后再切换网络。';
+ $('lan').textContent=success?'手机或电脑切回家庭 Wi-Fi 后打开下方地址，也可访问 http://hp.local/。':v.phase==='retry'?(failures[v.reason]||'请检查网络设置')+'（'+v.reason+'）':v.phase==='dhcp'&&v.elapsed>20?'路由器还没分配地址，请检查 DHCP。':'请等到出现局域网 IP 后再切换网络。';
  $('addr').hidden=!success;
  if(success){
   const url='http://'+v.ip+'/';

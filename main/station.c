@@ -15,8 +15,6 @@ extern int status(void),jobs(void);
 extern void start_printer(void);
 #define ASSET(x) extern const uint8_t x[] asm("_binary_"#x"_gz_start"), x##_end[] asm("_binary_"#x"_gz_end")
 ASSET(web); ASSET(pdf); ASSET(worker);
-extern const uint8_t coffee_start[] asm("_binary_bingo_wechat_jpg_start");
-extern const uint8_t coffee_end[] asm("_binary_bingo_wechat_jpg_end");
 static esp_netif_t *sta,*ap;
 static volatile bool portal_dns_ok;
 #include "network.h"
@@ -77,12 +75,6 @@ static esp_err_t resp(httpd_req_t *r,const char *msg){
  return httpd_resp_sendstr(r,msg);
 }
 #include "update.h"
-// Serve the original JPEG only on demand, independently of the print canvas.
-static esp_err_t coffee_image(httpd_req_t *r){
- httpd_resp_set_type(r,"image/jpeg");
- httpd_resp_set_hdr(r,"Cache-Control","private, max-age=86400");
- return httpd_resp_send(r,(const char *)coffee_start,coffee_end-coffee_start);
-}
 static esp_err_t handler(httpd_req_t *r){
  if(r->method==HTTP_GET){
   const uint8_t *b=web,*e=web_end;
@@ -247,8 +239,6 @@ void app_main(void){
   httpd_uri_t route={.uri=urls[i],.method=i<3?HTTP_GET:HTTP_POST,.handler=handler};
   ESP_ERROR_CHECK(httpd_register_uri_handler(server,&route));
  }
- httpd_uri_t coffee={.uri="/bingo-wechat.jpg",.method=HTTP_GET,.handler=coffee_image};
- ESP_ERROR_CHECK(httpd_register_uri_handler(server,&coffee));
  httpd_uri_t portal={.uri="/*",.method=HTTP_GET,.handler=portal_redirect};
  ESP_ERROR_CHECK(httpd_register_uri_handler(server,&portal));
  portal_start();

@@ -7,6 +7,8 @@
 **V2.4.2 + XQX 扩展** 适配 HP LaserJet 1020 Plus 与 **HP LaserJet M1005 MFP（XQX）**。使用带原生 USB OTG 的 ESP32-S3 N16R8。仅限可信局域网。
 
 > 本 fork 在 V2.4.2 基线之上新增 XQX 驱动（`main/drivers/xqx/`），使 HP LaserJet M1005 MFP 可直接通过 IPP / 网页打印，无需电脑常开，也无需下载任何运行时启动文件。详见 [M1005 适配说明](docs/M1005-XQX.md)。
+>
+> 本 fork 已移除「支持作者 / 微信赞赏」入口与图片资源；默认在线更新源改为本 fork 的 GitHub Releases（`Bet5521/ESP32-PrintBridge`），Zeroconf/mDNS 主机名为 `hp.local`。
 
 > **未经授权，禁止商业使用当前 `main` 分支中受 [PolyForm Noncommercial 1.0.0](LICENSE) 约束的项目自有代码。**
 >
@@ -76,11 +78,3 @@ flowchart LR
 - 再分发时请随附 LICENSE 与 NOTICE.md。
 
 第三方组件（JBIG-KIT、hp1020-macos-driver 衍生文件、PDF.js、tinf、qrcode-generator、ESP-IDF、mDNS）保留各自原许可，详见[来源与致谢](NOTICE.md)。已发布的 V2.4.2 及更早版本仍按 GPL-2.0-or-later 授权。
-
-## ☕ 请导演 BINGO 喝杯咖啡
-
-如果你刚刚用手机打出了第一张纸，欢迎用微信请我喝杯咖啡。你的支持会帮我买来更多二手打印机，一台台试，让更多老机器也能连上 Wi-Fi。
-
-<img src="assets/bingo-wechat.jpg" alt="导演 BINGO 的微信赞赏码" width="260">
-
-赞赏随心。给项目点一颗 ⭐ Star，或[分享你的机型和出纸结果](https://github.com/DWCD-Bingo/ESP32-PrintBridge/issues/new/choose)，也能帮到下一位手里有同款打印机的人。
