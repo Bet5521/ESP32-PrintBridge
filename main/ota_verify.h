@@ -36,7 +36,7 @@ static bool image_target_ex(const uint8_t *data,bool allow_same,char *out,size_t
  unsigned x,y,z;
  if(sscanf(esp_app_get_description()->version,"%u.%u.%u",&x,&y,&z)!=3)return false;
  bool newer=a>x || (a==x && (b>y || (b==y && (c>z || (allow_same && c==z)))));
- if(out&&cap){strncpy(out,desc.version,cap-1);out[cap-1]=0;}
+ if(out&&cap){size_t k=strnlen(desc.version,cap-1);memcpy(out,desc.version,k);out[k]=0;}
  return a==x && newer;
 }
 static inline bool image_target(const uint8_t *data){return image_target_ex(data,true,NULL,0);}

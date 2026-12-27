@@ -1,5 +1,12 @@
 # 版本记录
 
+## M1005 XQX 扩展（本 fork，未发布）
+
+- 新增 HP LaserJet M1005 MFP（`03F0:3B17`）XQX 驱动，基于 OpenPrinting `foo2xqx` 协议帧封装并复用项目自带的 JBIG 算术编码器，无需下载运行时启动文件。
+- IPP 层按当前 USB VID/PID 自动分派 XQX 或 ZjStream 编码；网页、AirPrint、系统 IPP 打印共用同一路径。
+- 新增 `tests/xqx.c` 帧结构验证器（含空白页与多段随机纹理页）、`docs/M1005-XQX.md` 使用说明，并更新驱动表、机型表与致谢。
+- XQX 输出已与 OpenPrinting `foo2xqx` 逐字节对拍一致；兼容 ESP-IDF 5.5.3 / 5.5.7（顺带修复 `ota_verify.h` 在新版 GCC 下的截断告警）。
+
 ## 许可变更（未发布）
 
 - 项目自有代码自本变更起改用 PolyForm Noncommercial License 1.0.0：允许个人、学习、研究等非商业用途，禁止任何商业用途。已发布的 2.4.2 及更早版本仍为 GPL-2.0-or-later。第三方组件（JBIG-KIT、hp1020-macos-driver 衍生文件、PDF.js、tinf、qrcode-generator、ESP-IDF、mDNS）保留原许可，详见 LICENSE 与 NOTICE.md。

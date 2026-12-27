@@ -33,3 +33,4 @@ tests/*.zjs
 dist/
 private*/
 .env*
+tests/*.exe

@@ -21,4 +21,5 @@ PrintBridge 项目自有代码（即除下文「第三方组件」所列文件�
 - [qrcode-generator 1.4.4](https://github.com/kazuhikoarase/qrcode-generator) 二维码生成脚本内嵌于固件网页（配网成功页展示含访问码的二维码），保留源文件版权头。MIT 见 licenses/qrcode-generator.txt。
 - [ESP-IDF v5.5.3](https://github.com/espressif/esp-idf/tree/v5.5.3) 与 [Espressif mDNS 1.16.1](https://components.espressif.com/components/espressif/mdns/versions/1.16.1) 通过构建系统引入。Apache-2.0 见 licenses 及各上游组件。
 - 参考 [SMe12435 的 HP1020 S3 项目](https://github.com/SMe12435/ESP32S3-HP1020-PrintServer)、[OpenPrinting/foo2zjs](https://github.com/OpenPrinting/foo2zjs) 的打印机初始化流程。
+- HP LaserJet M1005 MFP 的 XQX 帧封装（`main/drivers/xqx/xqx.c` 与 `main/drivers/hp1020/raster.c` 的 `XQX_MODE` 分支）参照 OpenPrinting/foo2zjs 的 `foo2xqx.c`（GPL-2.0-or-later，Rick Richardson）协议规范实现；JBIG 算术编码仍使用上文 GPL-2.0-or-later 的 JBIG-KIT 衍生代码。
 - 项目不包含 HP 插件、打印机启动文件、个人配网信息及升级私钥。用户自行获取并遵守对应软件许可。品牌及商标归各自所有，本项目独立维护，未获得打印机厂商或系统打印平台认证。

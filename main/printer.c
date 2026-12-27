@@ -25,6 +25,7 @@ const char *printer_name(void){
   case DRIVER_HP1020:return "HP LaserJet 1020 Plus";
   case DRIVER_HP1018:return "HP LaserJet 1018";
   case DRIVER_HP1022:return "HP LaserJet 1022";
+  case DRIVER_HP_M1005:return "HP LaserJet M1005 MFP";
   default:return "PrintBridge USB Printer";
  }
 }
@@ -48,6 +49,10 @@ static atomic_int state;
 static atomic_int submitted;
 int status(void){ return state; }
 int jobs(void){return submitted;}
+driver_id_t active_driver(void){
+ usb_report_t current;get_report(&current);
+ return driver_for(current.vendor,current.product);
+}
 static bool enqueue(uint8_t *p,size_t n,unsigned ticket){
  int prev=state;
  if((prev!=READY&&prev!=SENT)||!queue||!atomic_compare_exchange_strong(&state,&prev,PRINT))return false;

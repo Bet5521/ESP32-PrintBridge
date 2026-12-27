@@ -29,7 +29,9 @@ int main(void){
  assert(!strcmp(known_proto_from_cmd("PCL,PJL"),"PCL（设备声明）"));
  assert(!strcmp(known_proto_from_cmd("CAPT"),"CAPT（设备声明）"));
  assert(!strcmp(known_proto_from_cmd(""),""));
+ assert(known_match(0x03f0,0x3b17,"","")==&km_hpm1005);
  assert(km_hp1018.status==MODEL_SUPPORTED&&km_hp1022.status==MODEL_SUPPORTED);
+ assert(km_hpm1005.status==MODEL_SUPPORTED&&!strcmp(km_hpm1005.proto,"XQX"));
  assert(known_match(0x03f0,0x2d17,"","")==&km_hp1022);
  assert(known_match(0x03f0,0x3017,"","")==&km_hp1022);
  puts("known model lookup OK");

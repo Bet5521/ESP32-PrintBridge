@@ -80,7 +80,7 @@ static void diagnostics(cJSON *res,const char *phase,unsigned why){
  cJSON_AddStringToObject(o,"knownBrand",km?km->brand:"");
  cJSON_AddStringToObject(o,"knownModel",km?km->model:"");
  cJSON_AddStringToObject(o,"printLanguage",km?km->proto:known_proto_from_cmd(d.id.commands));
- cJSON_AddStringToObject(o,"support",km?(km->status==MODEL_SUPPORTED&&!de?"疑似匹配，USB ID 未适配":de&&de->id!=DRIVER_HP1020?"实验性支持":known_status_text(km->status)):((d.vendor||d.product)?"未收录":""));
+ cJSON_AddStringToObject(o,"support",km?(km->status==MODEL_SUPPORTED&&!de?"疑似匹配，USB ID 未适配":de&&de->id==DRIVER_HP_M1005?known_status_text(km->status):de&&de->id!=DRIVER_HP1020?"实验性支持":known_status_text(km->status)):((d.vendor||d.product)?"未收录":""));
  cJSON_AddBoolToObject(o,"runtimeStored",de&&de->needs_fw&&hp_installed(de->id));
  cJSON_AddBoolToObject(o,"fwver",d.id.started);
 }

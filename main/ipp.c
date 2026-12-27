@@ -36,9 +36,12 @@ extern const char *printer_name(void);
 #else
 #define NAME "PrintBridge USB Printer"
 #endif
+#include "identity.h"
 #define A4 "iso_a4_210x297mm"
 typedef uint8_t U;
 extern int raster(void*,int(*)(void*,U*,int),bool(*)(U*,size_t));
+extern int xqx_raster(void*,int(*)(void*,U*,int),bool(*)(U*,size_t));
+extern driver_id_t active_driver(void);
 static char uuid[48]="urn:uuid:6ed33d32-03bb-4a43-84ac-000000000000";
 static atomic_int jid,js,created,done;
 static atomic_bool busy;
@@ -266,7 +269,11 @@ static int handle(Conn *c){
  int64_t start=esp_timer_get_time();
  c->wait_us=0;usb_us=0;
 #endif
+#ifdef ESP_PLATFORM
+ int result=(active_driver()==DRIVER_HP_M1005?xqx_raster:raster)(c,body,emit);
+#else
  int result=raster(c,body,emit);
+#endif
 #ifdef ESP_PLATFORM
  if(result>0){
   last_net=c->wait_us/1000;last_usb=usb_us/1000;

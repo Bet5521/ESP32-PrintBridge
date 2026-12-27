@@ -117,6 +117,23 @@
         "Windows",
         "2.4.1"
       ]
+    },
+    {
+      "vendor": "HP",
+      "model": "LaserJet M1005 MFP",
+      "vid": "03F0",
+      "pid": "3B17",
+      "driver": "hpm1005",
+      "status": "needs-device-test",
+      "paths": [],
+      "pending": [
+        "cold-start",
+        "web",
+        "macOS",
+        "iOS",
+        "Android",
+        "Windows"
+      ]
     }
   ]
 }

@@ -60,12 +60,89 @@ static void line(Page *p){
 }
 static uint32_t get(const U *b){return (uint32_t)b[0]<<24|b[1]<<16|b[2]<<8|b[3];}
 static U *word(U *b,uint32_t v){*b++=v>>24;*b++=v>>16;*b++=v>>8;*b++=v;return b;}
+#ifndef XQX_MODE
 static U *record(U *b,int t,int size,int n,const int *a){
  b=word(word(word(word(b,16+12*n+size),t),n),(n*12<<16)|0x5a5a);
  while(n--){b=word(word(word(b,12),(a[0]<<16)|256),a[1]);a+=2;}
  return b;
 }
+#endif
 #define UEL "\033%-12345X"
+#ifdef XQX_MODE
+// XQX chunk framing per OpenPrinting foo2zjs/foo2xqx.c (HP LaserJet M1005 MFP,
+// P1005/P1006/P1007/P1008). The JBIG arithmetic coder and 300->600dpi ordered
+// dither above are shared with the ZjStream path and produce identical SDNORM
+// data (BIH: dl=0,dh=0,planes=1, xd=4992, yd=7016, l0=128, mx=0,my=0,
+// order=0x03, options=0x5c).
+static U *u32(U *b,uint32_t v){*b++=v>>24;*b++=v>>16;*b++=v>>8;*b++=v;return b;}
+static U *chunk(U *b,uint32_t t,uint32_t n){return u32(u32(b,t),n);}
+static U *item(U *b,uint32_t t,uint32_t v){return u32(u32(u32(b,t),4),v);}
+static int finish(Page *p){
+ static const char intro[]=UEL "@PJL JOB\n@PJL SET JAMRECOVERY=OFF\n@PJL SET DENSITY=3\n@PJL SET ECONOMODE=OFF\n@PJL SET RET=MEDIUM\n@PJL INFO STATUS\n@PJL USTATUS DEVICE = ON\n@PJL USTATUS JOB = ON\n@PJL USTATUS PAGE = ON\n@PJL USTATUS TIMED = 30\n@PJL SET JOBATTR=\"JobAttr4=20000101000000\"\0" UEL ",XQX";
+ static const char end[]=UEL "@PJL EOJ\n" UEL;
+ U *h=p->head,*b=p->buf;
+ memcpy(h,intro,sizeof intro-1);h+=sizeof intro-1;
+ h=chunk(h,1,7);                       // XQX_START_DOC
+ h=item(h,0x80000000,84);
+ h=item(h,0x10000005,1);
+ h=item(h,0x10000001,0);
+ h=item(h,0x10000002,0);               // XQXI_DMDUPLEX = off
+ h=item(h,0x10000000,0);
+ h=item(h,0x10000003,1);
+ h=item(h,0x80000001,0xdeadbeef);
+ int w=p->stride*8,r=p->height,n=p->pos;
+ h=chunk(h,3,15);                      // XQX_START_PAGE
+ h=item(h,0x80000000,180);
+ h=item(h,0x20000005,1);               // XQXI_COPIES
+ h=item(h,0x20000006,7);               // XQXI_DMDEFAULTSOURCE = DMBIN_AUTO
+ h=item(h,0x20000000,1);               // XQXI_DMMEDIATYPE = DMMEDIA_PLAIN
+ h=item(h,0x20000007,1);
+ h=item(h,0x20000008,600);             // XQXI_RESOLUTION_X
+ h=item(h,0x20000009,600);             // XQXI_RESOLUTION_Y
+ h=item(h,0x2000000d,w);               // XQXI_RASTER_X
+ h=item(h,0x2000000e,r);               // XQXI_RASTER_Y
+ h=item(h,0x2000000a,1);               // XQXI_VIDEO_BPP
+ h=item(h,0x2000000f,p->width);        // XQXI_VIDEO_X
+ h=item(h,0x20000010,r);               // XQXI_VIDEO_Y
+ h=item(h,0x20000011,0);               // XQXI_ECONOMODE
+ h=item(h,0x20000001,9);               // XQXI_DMPAPER = DMPAPER_A4
+ h=item(h,0x80000001,0xdeadbeef);
+ int off=h-p->head,m=(n+65535)/65536,total=off;
+ // foo2xqx.c:write_plane() splits JBIG into 65536-byte bands; each band is
+ // framed by its own START_PLANE + JBIG + END_PLANE. Only the first plane
+ // carries the 20-byte BIH; continuation planes carry 0x40000003 = 1.
+ for(int i=0;i<m;i++){
+  int len=i==m-1?n-i*65536:65536;
+  total+=8+(i?48:64)+8+len+8;
+ }
+ total+=16+(int)(sizeof end-1);
+ if(total>CAP)return 0;
+ U *q=b+total;
+ q-=(int)(sizeof end-1);memcpy(q,end,sizeof end-1);
+ q-=8;chunk(q,2,0);                    // XQX_END_DOC
+ q-=8;chunk(q,4,0);                    // XQX_END_PAGE
+ for(int i=m-1;i>=0;i--){
+  int start=i*65536,len=i==m-1?n-start:65536;
+  q-=8;chunk(q,6,0);                   // XQX_END_PLANE
+  U *payload=q-len;
+  memmove(payload,b+start,len);
+  payload-=8;chunk(payload,7,len);     // XQX_JBIG
+  U *plane=payload-(8+(i?48:64));
+  U *s=chunk(plane,5,4);               // XQX_START_PLANE
+  s=item(s,0x80000000,i?48:64);
+  s=item(s,0x40000000,0);
+  if(i)s=item(s,0x40000003,1);
+  else{
+   s=u32(u32(s,0x40000002),20);        // XQXI_BIH
+   s=word(word(word(word(word(s,256),w),r),128),0x035c);
+  }
+  item(s,0x80000001,0xdeadbeef);
+  q=plane;
+ }
+ memcpy(b,p->head,off);
+ return total;
+}
+#else
 static int finish(Page *p){
  static const char intro[]=UEL "@PJL JOB\n@PJL SET JAMRECOVERY=OFF\n@PJL SET DENSITY=3\n@PJL SET ECONOMODE=OFF\n@PJL SET RET=MEDIUM\n@PJL INFO STATUS\n@PJL USTATUS DEVICE = ON\n@PJL USTATUS JOB = ON\n@PJL USTATUS PAGE = ON\n@PJL USTATUS TIMED = 30\n@PJL SET JOBATTR=\"JobAttr4=20000101000000\"\0" UEL "JZJZ";
  static const char end[]=UEL "@PJL EOJ\n" UEL;
@@ -89,6 +166,7 @@ static int finish(Page *p){
  h=record(record(record(h,6,0,0,NULL),3,0,0,NULL),1,0,0,NULL);
  memcpy(h,end,sizeof end-1);return h-b+sizeof end-1;
 }
+#endif
 typedef int (*Reader)(void*,U*,int);
 static bool page(Page *p,void *ctx,Reader read,bool apple){
  U *h=p->head;
@@ -159,10 +237,10 @@ int raster(void *ctx,Reader read,bool (*emit)(U*,size_t)){
   if(read(ctx,sig+4,8)!=1||memcmp(sig,"UNIRAST\0",8))return -1;
   count=get(sig+8);
  }else if(memcmp(sig,"RaS2",4))return -1;
- for(int i=0;;i++){
+ for(unsigned i=0;;i++){
   Page *p=calloc(1,sizeof(Page));if(!p)return -2;
   int rc=read(ctx,p->head,apple?32:1796);
-  if(rc!=1||i>=100||(count&&i>=count)){free(p);return !rc&&i&&(!count||count==i)?i:-1;}
+  if(rc!=1||i>=100||(count&&i>=count)){free(p);return !rc&&i&&(!count||count==i)?(int)i:-1;}
   p->s.file=p;p->s.byte_out=output;
   U *b=p->buf=LARGE(CAP);if(!b){free(p);return -2;}
   int n=page(p,ctx,read,apple)?finish(p):0;free(p);

@@ -23,7 +23,7 @@ static const known_model_t
  km_hpp1006={"惠普 HP","LaserJet P1006","XQX",MODEL_PLANNED,"P1006"},
  km_hpp1007={"惠普 HP","LaserJet P1007","XQX",MODEL_PLANNED,"P1007"},
  km_hpp1008={"惠普 HP","LaserJet P1008","XQX",MODEL_PLANNED,"P1008"},
- km_hpm1005={"惠普 HP","LaserJet M1005 MFP","XQX",MODEL_PLANNED,"M1005"},
+ km_hpm1005={"惠普 HP","LaserJet M1005 MFP","XQX",MODEL_SUPPORTED,"M1005"},
  km_hpp1108={"惠普 HP","LaserJet Pro P1108","P1102 系列（待确认）",MODEL_LATER,"1108"},
  km_hp1320={"惠普 HP","LaserJet 1320","PCL / PostScript",MODEL_PLANNED,"1320"},
  km_hpcp1025={"惠普 HP","Color LaserJet CP1025 / CP1025nw","ZjStream（彩色）",MODEL_LATER,"1025"},
@@ -42,6 +42,7 @@ static const struct { uint16_t vid,pid; const known_model_t *m; } known_usb[]={
  {0x03f0,0x2c17,&km_hp1022},  // HP LaserJet 1022
  {0x03f0,0x2d17,&km_hp1022},  // HP LaserJet 1022n
  {0x03f0,0x3017,&km_hp1022},  // HP LaserJet 1022nw
+ {0x03f0,0x3b17,&km_hpm1005}, // HP LaserJet M1005 MFP
  {0x03f0,0x0c17,&km_hp1010},  // HP LaserJet 1010
  {0x03f0,0x1317,&km_hp1005},  // HP LaserJet 1005
  {0x03f0,0x3d17,&km_hpp1005}, // HP LaserJet P1005 (before runtime firmware)
