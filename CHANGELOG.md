@@ -6,6 +6,7 @@
 - IPP 层按当前 USB VID/PID 自动分派 XQX 或 ZjStream 编码；网页、AirPrint、系统 IPP 打印共用同一路径。
 - 新增 `tests/xqx.c` 帧结构验证器（含空白页与多段随机纹理页）、`docs/M1005-XQX.md` 使用说明，并更新驱动表、机型表与致谢。
 - XQX 输出已与 OpenPrinting `foo2xqx` 逐字节对拍一致；兼容 ESP-IDF 5.5.3 / 5.5.7（顺带修复 `ota_verify.h` 在新版 GCC 下的截断告警）。
+- 配网热点由 `HP1020-Setup` 更名为 `AirPrint-Setup`（固定名 `PB_FIXED_APNAME`，随机名前缀同步改为 `AirPrint-XXXX`）；网页前端、安装/升级说明与安装助手中的提示文字一并更新。热点密码与网页访问码不变（`12345678`）。
 
 ## 许可变更（未发布）
 
@@ -31,7 +32,7 @@
 - 后台下载支持取消，切换型号时重新确认许可。USB 使用独立文件副本，释放旧缓存。
 - 网页隔离打印与预览数据，逐页核对任务编号。OTA 核对目标版本和启动确认状态，发布工具核对各镜像内容。
 
-- 热点配网新增 Captive Portal：连接 HP1020-Setup 后由板端 DNS（UDP 53）应答全部域名，未匹配的 HTTP GET 请求跳转到 192.168.4.1 配网首页；诊断项新增 portalDns。
+- 热点配网新增 Captive Portal：连接 AirPrint-Setup 后由板端 DNS（UDP 53）应答全部域名，未匹配的 HTTP GET 请求跳转到 192.168.4.1 配网首页；诊断项新增 portalDns。
 - 局域网内可直接修改 Wi-Fi 配置（/wifi 不再仅限热点），配网成功页显示局域网地址与 hp1020-s3.local。
 - 浏览器记住访问码（localStorage），支持 `#k=访问码` 链接自动登录；配网成功页展示含访问码的二维码，手机扫码直达。
 - 配网页驱动区块新增「同意厂商插件许可，联网后自动获取官方驱动」勾选：保存 Wi-Fi 时随 `auto` 字段写入 NVS，联网后后台自动下载校验并启用，状态在诊断区显示（pending/fetching/done/error）。

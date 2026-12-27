@@ -23,7 +23,7 @@
 | [签名 OTA](https://github.com/DWCD-Bingo/ESP32-PrintBridge/releases/download/v2.4.2/PrintBridge-v2.4.2.ota) | 家庭局域网和设备热点均可在网页直接上传。保留签名、完整性、芯片、工程和版本校验 |
 | [源码](https://github.com/DWCD-Bingo/ESP32-PrintBridge/releases/download/v2.4.2/PrintBridge-v2.4.2-source.zip) | 与本次固件对应的源码、组件版本和测试 |
 
-默认热点为 `HP1020-Setup`，热点密码和网页访问码均为 `12345678`。所有设备共用默认凭据，仅限可信网络使用。请勿向公网开放设备。HP 插件和打印机启动文件不随固件分发。
+默认热点为 `AirPrint-Setup`，热点密码和网页访问码均为 `12345678`。所有设备共用默认凭据，仅限可信网络使用。请勿向公网开放设备。HP 插件和打印机启动文件不随固件分发。
 
 ## 我家的打印机能用吗？
 
