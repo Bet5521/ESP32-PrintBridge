@@ -7,8 +7,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 def package(data,key,pub):
     if len(data)<1024 or len(data)>0x3f0000 or data[0]!=0xE9 or data[12:14]!=b'\x09\x00':
         raise ValueError('Expected an ESP32-S3 application image')
-    if data[80:112].split(b'\0')[0]!=b'hp1020lan':
-        raise ValueError('Unexpected project')
+    if data[80:112].split(b'\0')[0]!=b'hpm1005mfplan':
+        raise ValueError('Unexpected project (expected hpm1005mfplan)')
     sig=key.sign(data,ec.ECDSA(hashes.SHA256()))
     pub.verify(sig,data,ec.ECDSA(hashes.SHA256()))
     if len(sig)>72: raise ValueError('Expected P-256')

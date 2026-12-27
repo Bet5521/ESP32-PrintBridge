@@ -29,4 +29,6 @@ python tools/release.py --out ../dist --key /path/to/private.pem
 
 在 V2.4 自建发行时可用 `openssl ecparam -name prime256v1 -genkey -noout -out ../private.pem` 创建独立密钥，再用 `openssl ec -in ../private.pem -pubout -out main/release.pem` 导出公钥。私钥限持有人访问。换公钥后须先有线安装对应版本。不要提交私钥，不要在不受信任的 PR 里运行签名。
 
+本 fork 自 V2.4.3 起使用自己的 ECDSA P-256 密钥（私钥在仓库外 `../keys/printbridge-private.pem`），工程名为 `hpm1005mfplan`，构建产物 `build/hpm1005mfplan.bin`。日常签包用 `tools/sign_ota.py`，发布前用 `tools/verify_ota.py` 自检；密钥轮换用 `tools/keygen.py`。完整步骤见 [自签名 OTA 流程](OTA-SIGNING.md)。
+
 网页 OTA 包由 128 字节头及 ESP 应用镜像组成。头部包含 PB23OTA1、小端长度、镜像 SHA-256、签名长度、最多 72 字节的 DER 格式 P-256 签名与填充。固件先验证签名，再流式写入备用槽并核对镜像摘要。固件羊只上传 factory 合并镜像，地址 0x0。为每个发行版保留对应源码标签、变更记录和校验值。不要上传开发板读回的 Flash。

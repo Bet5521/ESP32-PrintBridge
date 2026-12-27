@@ -4,38 +4,44 @@
 
 没有无线功能的 USB 打印机，也可以从手机和电脑直接打印。这个项目在 ESP32-S3 上完成局域网发现、栅格处理、压缩和 USB 传输。打印时不用一直开着电脑，不需要拆打印机、焊接或画 PCB。
 
-**V2.4.2 + XQX 扩展** 适配 HP LaserJet 1020 Plus 与 **HP LaserJet M1005 MFP（XQX）**。使用带原生 USB OTG 的 ESP32-S3 N16R8。仅限可信局域网。
+**本项目主要适配 HP LaserJet M1005 MFP（`03F0:3B17`）**：通过 XQX 驱动直接打印，不需要电脑常开，也不需要下载任何打印机启动文件。同时保留原项目的 HP LaserJet 1018 / 1020 / 1022 系列（ZjStream）支持。使用带原生 USB OTG 的 ESP32-S3 N16R8，仅限可信局域网。
 
-> 本 fork 在 V2.4.2 基线之上新增 XQX 驱动（`main/drivers/xqx/`），使 HP LaserJet M1005 MFP 可直接通过 IPP / 网页打印，无需电脑常开，也无需下载任何运行时启动文件。详见 [M1005 适配说明](docs/M1005-XQX.md)。
+> 本 fork（`Bet5521/ESP32-PrintBridge`，V2.4.3，基于 [DWCD-Bingo/ESP32-PrintBridge](https://github.com/DWCD-Bingo/ESP32-PrintBridge) V2.4.2）相对上游的改动：
 >
-> 本 fork 已移除「支持作者 / 微信赞赏」入口与图片资源；默认在线更新源改为本 fork 的 GitHub Releases（`Bet5521/ESP32-PrintBridge`），Zeroconf/mDNS 主机名为 `hp.local`。
+> - 新增 HP LaserJet M1005 MFP 的 XQX 驱动（`main/drivers/xqx/`、`main/drivers/hp1020/raster.c` 的 `XQX_MODE` 分支），详见 [M1005 适配说明](docs/M1005-XQX.md)；
+> - 配网热点由 `HP1020-Setup` 改为 `AirPrint-Setup`，mDNS 主机名由 `hp1020-s3` 改为 `hp`（`http://hp.local/`）；
+> - 移除「支持作者 / 微信赞赏」入口与图片资源；
+> - 在线更新默认源改为本 fork 的 GitHub Releases，并启用**本 fork 自己的 ECDSA P-256 签名密钥**，详见 [自签名 OTA 流程](docs/OTA-SIGNING.md)；
+> - 工程名由 `hp1020lan` 改为 `hpm1005mfplan`，构建产物为 `build/hpm1005mfplan.bin`，固件版本 `2.4.3`。
 
 > **未经授权，禁止商业使用当前 `main` 分支中受 [PolyForm Noncommercial 1.0.0](LICENSE) 约束的项目自有代码。**
 >
-> 下方下载的 [V2.4.2](https://github.com/DWCD-Bingo/ESP32-PrintBridge/releases/tag/v2.4.2) 及更早版本仍按原 GPL 条款授权。第三方组件保留各自许可，详见[来源与致谢](NOTICE.md)。
+> 上游 V2.4.2 及更早版本仍按原 GPL 条款授权，第三方组件保留各自许可，详见[来源与致谢](NOTICE.md)。
 > 请勿冒充官方销售，或虚构作者授权、代言。
 
-[固件羊 V2.4.1 · C9KRM3](https://easyhey.com/share/C9KRM3) · [下载正式版](https://github.com/DWCD-Bingo/ESP32-PrintBridge/releases/tag/v2.4.2) · [支持的打印机](compatibility/README.md) · [申请适配或反馈实测](https://github.com/DWCD-Bingo/ESP32-PrintBridge/issues/new/choose) · [参与共建](CONTRIBUTING.md)
+[支持的打印机](compatibility/README.md) · [M1005 适配说明](docs/M1005-XQX.md) · [自签名 OTA 流程](docs/OTA-SIGNING.md) · [构建与测试](docs/DEVELOPMENT.md) · [参与共建](CONTRIBUTING.md)
 
-## 最新版 V2.4.2
+## 本 fork 版本 V2.4.3
 
-| 文件 | 用途 |
+| 产物 | 说明 |
 |---|---|
-| [完整固件包](https://github.com/DWCD-Bingo/ESP32-PrintBridge/releases/download/v2.4.2/PrintBridge-v2.4.2.zip) | ESP32-S3 N16R8 固件、工具和校验清单 |
-| [签名 OTA](https://github.com/DWCD-Bingo/ESP32-PrintBridge/releases/download/v2.4.2/PrintBridge-v2.4.2.ota) | 家庭局域网和设备热点均可在网页直接上传。保留签名、完整性、芯片、工程和版本校验 |
-| [源码](https://github.com/DWCD-Bingo/ESP32-PrintBridge/releases/download/v2.4.2/PrintBridge-v2.4.2-source.zip) | 与本次固件对应的源码、组件版本和测试 |
+| 整机烧录镜像 | `ESP32S3-M1005-PrintBridge-16MB.bin`（合并镜像，烧到 `0x0`；SHA256 见 [M1005 说明](docs/M1005-XQX.md)） |
+| 编译产物 | `build/hpm1005mfplan.bin`（工程名 `hpm1005mfplan`） |
+| 签名 OTA | `dist/PrintBridge-v2.4.3.ota`，由本 fork 私钥签名；网页手动上传，或发布到本 fork Releases 供在线更新 |
 
 默认热点为 `AirPrint-Setup`，热点密码和网页访问码均为 `12345678`。所有设备共用默认凭据，仅限可信网络使用。请勿向公网开放设备。HP 插件和打印机启动文件不随固件分发。
+
+> **升级提示**：本 fork 更换了签名公钥与工程名，旧固件（上游 V2.4.2 / `hp1020lan`）无法验签本 fork 的 OTA，请先用整机镜像重新烧录一次；此后即可按 [自签名 OTA 流程](docs/OTA-SIGNING.md) 签包并无线升级。
 
 ## 我家的打印机能用吗？
 
 | 设备 | 结论 |
 |---|---|
-| HP LaserJet 1020 Plus · 03F0:2B17 | 内测阶段已实测网页、Mac、iPhone、Android 出纸。新版本需复测 |
+| **HP LaserJet M1005 MFP · 03F0:3B17** | **本 fork 主要适配机型。XQX 驱动，无需启动文件；IPP / AirPrint / 网页 / 手机 / 电脑打印；待实机出纸验证** |
+| HP LaserJet 1020 Plus · 03F0:2B17 | 上游内测阶段已实测网页、Mac、iPhone、Android 出纸。本 fork 需复测 |
 | HP LaserJet 1020 · 03F0:2B17 | 共用驱动路径，普通版独立实机验证待补充 |
 | HP LaserJet 1018 · 03F0:4117 | 实验性，需独立的 1018 启动文件，待实机出纸 |
 | HP LaserJet 1022 / 1022n / 1022nw · 03F0:2C17 / 2D17 / 3017 | 实验性，无需启动文件，待实机出纸 |
-| **HP LaserJet M1005 MFP · 03F0:3B17** | **XQX 驱动，无需启动文件；IPP / 网页 / 手机 / 电脑打印；待实机出纸验证** |
 | 其他品牌或型号 | 仅尝试读取 USB 信息，不发送打印数据。欢迎申请适配 |
 
 Windows 原生打印待测。当前驱动支持 A4 黑白单面。系统打印使用 IPP，接收 URF / PWG Raster。网页支持单份 PDF 整份、指定页码范围、当前页，以及多张 JPEG、PNG 批量打印。暂不支持扫描、彩色、自动双面或公网远程打印。

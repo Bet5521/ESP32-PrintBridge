@@ -31,17 +31,17 @@ if not required.issubset(sources):raise SystemExit(f'Missing source files: {requ
 dst.mkdir(exist_ok=False,parents=True)
 for f in ('images','tools','licenses','compatibility'): (dst/f).mkdir(exist_ok=True)
 b=root/'build'
-if (b/'hp1020lan.bin').read_bytes()[48:80].split(b'\0')[0].decode()!=ver:raise ValueError("Build version mismatch")
-app=(b/'hp1020lan.bin').read_bytes()
+if (b/'hpm1005mfplan.bin').read_bytes()[48:80].split(b'\0')[0].decode()!=ver:raise ValueError("Build version mismatch")
+app=(b/'hpm1005mfplan.bin').read_bytes()
 subprocess.run([sys.executable,'package.py'],cwd=root,check=True)
 web=(root/'main/web.gz').read_bytes()
 if web not in app or ('V'+ver+' ·').encode() not in gzip.decompress(web):
     raise SystemExit('Embedded page mismatch. Rebuild before packaging.')
-pairs={'0x0':('bootloader/bootloader.bin','bootloader.bin'),'0x8000':('partition_table/partition-table.bin','partition-table.bin'),'0x10000':('hp1020lan.bin','app.bin')}
+pairs={'0x0':('bootloader/bootloader.bin','bootloader.bin'),'0x8000':('partition_table/partition-table.bin','partition-table.bin'),'0x10000':('hpm1005mfplan.bin','app.bin')}
 if (root/'sign.py').is_file():
     if not a.key:raise SystemExit('Specify --key outside the source tree')
     pairs['0x507000']=('ota_data_initial.bin','ota_data_initial.bin')
-    subprocess.run([sys.executable,str(root/'sign.py'),str(a.key),str(b/'hp1020lan.bin'),str(dst/(name+'.ota'))],check=True)
+    subprocess.run([sys.executable,str(root/'sign.py'),str(a.key),str(b/'hpm1005mfplan.bin'),str(dst/(name+'.ota'))],check=True)
 args=[]
 for addr,(src,tgt) in pairs.items():
     copy2(b/src,dst/'images'/tgt)

@@ -1,5 +1,12 @@
 # 版本记录
 
+## 2.4.3 · M1005 XQX fork 版
+
+- 工程名由 `hp1020lan` 改为 `hpm1005mfplan`，构建产物为 `build/hpm1005mfplan.bin`；`sign.py`、`tools/release.py` 与 `README` 同步更新，`tools/install.py` 的迁移检查同时接受新旧工程名。
+- 启用本 fork 自己的 ECDSA P-256 签名密钥：`main/release.pem` 换为新公钥（私钥位于仓库外，不随仓库分发）。**旧固件无法验证新签名，需先整机重烧一次。**
+- 新增自签名工具链：`tools/keygen.py`（生成/轮换密钥）、`tools/sign_ota.py`（一键签发 `dist/PrintBridge-vX.Y.Z.ota` 并自动验签）、`tools/verify_ota.py`（按固件同一规则离线验签与版本检查），以及完整说明 `docs/OTA-SIGNING.md`。
+- README 更新为以 HP LaserJet M1005 MFP 为主要适配机型，补充本 fork 产物、升级提示与自签名流程入口。
+
 ## M1005 XQX 扩展（本 fork，未发布）
 
 - 新增 HP LaserJet M1005 MFP（`03F0:3B17`）XQX 驱动，基于 OpenPrinting `foo2xqx` 协议帧封装并复用项目自带的 JBIG 算术编码器，无需下载运行时启动文件。

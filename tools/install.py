@@ -43,7 +43,8 @@ def check_layout(data):
         found.append((name.rstrip(b'\0'),addr,size,t,s))
     prev=[(b'factory',0x10000,0x3f0000,0,0),(b'nvs',0x500000,0x6000,1,2),(b'phy_init',0x506000,0x1000,1,1)]
     v22=prev[:1]+[(b'hpdata',0x410000,0x20000,1,0x40)]+prev[1:]
-    if data[0x10050:0x1005c].split(b'\0')[0]!=b'hp1020lan' or found not in (prev,v22):
+    project=data[0x10050:0x1005c].split(b'\0')[0]
+    if project not in (b'hpm1005mfplan',b'hp1020lan') or found not in (prev,v22):
         raise SystemExit('分区或工程不匹配。仅迁移本项目 V2.1 / V2.2 的标准布局。')
 def verify():
     expected={}
