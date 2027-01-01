@@ -107,7 +107,15 @@ D:\workbuddy\ESP32\dist\PrintBridge-v2.4.4.ota
 
 ### ⑤ 发布到 GitHub Releases
 
-在 `https://github.com/Bet5521/ESP32-PrintBridge/releases/new`：
+**推荐：一条命令发布**（读取 `PROJECT_VER` 与 `CHANGELOG.md`，自动建 tag、建 Release、上传 `.ota`，最后用未登录的公开 API 复检资产可下载且哈希一致）：
+
+```bat
+%PY% tools\publish_release.py            :: 先 --dry-run 可预览要发布的标题/说明
+```
+
+令牌取值顺序：`%GITHUB_TOKEN%` / `%GH_TOKEN%`，否则向 git 凭据管理器索取（本机已登录过推送即可）。已存在同 tag 的 Release 时默认拒绝，加 `--force` 才会替换资产与说明。
+
+**或手动**：在 `https://github.com/Bet5521/ESP32-PrintBridge/releases/new`：
 
 | 项目 | 要求 |
 |---|---|

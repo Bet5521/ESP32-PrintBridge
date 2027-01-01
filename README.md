@@ -28,7 +28,7 @@
 |---|---|
 | 整机烧录镜像 | `ESP32S3-M1005-PrintBridge-16MB.bin`（合并镜像，烧到 `0x0`；SHA256 见 [M1005 说明](docs/M1005-XQX.md)） |
 | 编译产物 | `build/hpm1005mfplan.bin`（工程名 `hpm1005mfplan`） |
-| 签名 OTA | `dist/PrintBridge-v2.4.4.ota`，由本 fork 私钥签名；网页手动上传，或发布到本 fork Releases 供在线更新 |
+| 签名 OTA | `dist/PrintBridge-v2.4.4.ota`，由本 fork 私钥签名；已发布到 [Releases v2.4.4](https://github.com/Bet5521/ESP32-PrintBridge/releases/tag/v2.4.4)，网页「固件升级 → 在线更新」直接可升，也可手动上传 |
 
 默认热点为 `AirPrint-Setup`，热点密码和网页访问码均为 `12345678`。所有设备共用默认凭据，仅限可信网络使用。请勿向公网开放设备。HP 插件和打印机启动文件不随固件分发。
 
