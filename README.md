@@ -6,13 +6,14 @@
 
 **本项目主要适配 HP LaserJet M1005 MFP（`03F0:3B17`）**：通过 XQX 驱动直接打印，不需要电脑常开，也不需要下载任何打印机启动文件。同时保留原项目的 HP LaserJet 1018 / 1020 / 1022 系列（ZjStream）支持。使用带原生 USB OTG 的 ESP32-S3 N16R8，仅限可信局域网。
 
-> 本 fork（`Bet5521/ESP32-PrintBridge`，V2.4.3，基于 [DWCD-Bingo/ESP32-PrintBridge](https://github.com/DWCD-Bingo/ESP32-PrintBridge) V2.4.2）相对上游的改动：
+> 本 fork（`Bet5521/ESP32-PrintBridge`，V2.4.4，基于 [DWCD-Bingo/ESP32-PrintBridge](https://github.com/DWCD-Bingo/ESP32-PrintBridge) V2.4.2）相对上游的改动：
 >
 > - 新增 HP LaserJet M1005 MFP 的 XQX 驱动（`main/drivers/xqx/`、`main/drivers/hp1020/raster.c` 的 `XQX_MODE` 分支），详见 [M1005 适配说明](docs/M1005-XQX.md)；
 > - 配网热点由 `HP1020-Setup` 改为 `AirPrint-Setup`，mDNS 主机名由 `hp1020-s3` 改为 `hp`（`http://hp.local/`）；
 > - 移除「支持作者 / 微信赞赏」入口与图片资源；
 > - 在线更新默认源改为本 fork 的 GitHub Releases，并启用**本 fork 自己的 ECDSA P-256 签名密钥**，详见 [自签名 OTA 流程](docs/OTA-SIGNING.md)；
-> - 工程名由 `hp1020lan` 改为 `hpm1005mfplan`，构建产物为 `build/hpm1005mfplan.bin`，固件版本 `2.4.3`。
+> - 工程名由 `hp1020lan` 改为 `hpm1005mfplan`，构建产物为 `build/hpm1005mfplan.bin`，固件版本 `2.4.4`；
+> - 支持打印机经 USB 2.0 Hub 串联（如 `214B:7250`）：自动跳过 Hub 并枚举其下游打印机。
 
 > **未经授权，禁止商业使用当前 `main` 分支中受 [PolyForm Noncommercial 1.0.0](LICENSE) 约束的项目自有代码。**
 >
@@ -21,13 +22,13 @@
 
 [支持的打印机](compatibility/README.md) · [M1005 适配说明](docs/M1005-XQX.md) · [自签名 OTA 流程](docs/OTA-SIGNING.md) · [构建与测试](docs/DEVELOPMENT.md) · [参与共建](CONTRIBUTING.md)
 
-## 本 fork 版本 V2.4.3
+## 本 fork 版本 V2.4.4
 
 | 产物 | 说明 |
 |---|---|
 | 整机烧录镜像 | `ESP32S3-M1005-PrintBridge-16MB.bin`（合并镜像，烧到 `0x0`；SHA256 见 [M1005 说明](docs/M1005-XQX.md)） |
 | 编译产物 | `build/hpm1005mfplan.bin`（工程名 `hpm1005mfplan`） |
-| 签名 OTA | `dist/PrintBridge-v2.4.3.ota`，由本 fork 私钥签名；网页手动上传，或发布到本 fork Releases 供在线更新 |
+| 签名 OTA | `dist/PrintBridge-v2.4.4.ota`，由本 fork 私钥签名；网页手动上传，或发布到本 fork Releases 供在线更新 |
 
 默认热点为 `AirPrint-Setup`，热点密码和网页访问码均为 `12345678`。所有设备共用默认凭据，仅限可信网络使用。请勿向公网开放设备。HP 插件和打印机启动文件不随固件分发。
 
@@ -42,6 +43,7 @@
 | HP LaserJet 1020 · 03F0:2B17 | 共用驱动路径，普通版独立实机验证待补充 |
 | HP LaserJet 1018 · 03F0:4117 | 实验性，需独立的 1018 启动文件，待实机出纸 |
 | HP LaserJet 1022 / 1022n / 1022nw · 03F0:2C17 / 2D17 / 3017 | 实验性，无需启动文件，待实机出纸 |
+| USB 2.0 Hub 串联（如 `214B:7250`） | V2.4.4 起支持：自动跳过 Hub，枚举并驱动其下游的 M1005 等已适配打印机 |
 | 其他品牌或型号 | 仅尝试读取 USB 信息，不发送打印数据。欢迎申请适配 |
 
 Windows 原生打印待测。当前驱动支持 A4 黑白单面。系统打印使用 IPP，接收 URF / PWG Raster。网页支持单份 PDF 整份、指定页码范围、当前页，以及多张 JPEG、PNG 批量打印。暂不支持扫描、彩色、自动双面或公网远程打印。

@@ -32,7 +32,7 @@ const char *printer_name(void){
 static usb_host_client_handle_t cl;
 static usb_device_handle_t dev;
 static usb_transfer_t *x;
-static int addr,iface,ep;
+static int addr,iface,ep,skip_addr=-1;
 static bool done,removed,claimed,pending;
 static QueueHandle_t queue;
 #include "esp_random.h"
@@ -75,7 +75,7 @@ static void host(void *arg){
  for(;;){uint32_t ev=0;usb_host_lib_handle_events(portMAX_DELAY,&ev);}
 }
 static void client(const usb_host_client_event_msg_t *m,void *arg){
- if(m->event==USB_HOST_CLIENT_EVENT_NEW_DEV&&!dev)addr=m->new_dev.address;
+ if(m->event==USB_HOST_CLIENT_EVENT_NEW_DEV&&!dev){addr=m->new_dev.address;skip_addr=-1;}
  if(m->event==USB_HOST_CLIENT_EVENT_DEV_GONE && m->dev_gone.dev_hdl==dev)removed=true;
 }
 static void complete(usb_transfer_t *t){pending=false;done=true;}
@@ -136,6 +136,10 @@ static int init_device(int a){
  const usb_device_desc_t *d; const usb_config_desc_t *cfg;
  if(usb_host_get_device_descriptor(dev,&d)!=ESP_OK)return FAIL;
  ESP_LOGI("USB","%04x:%04x",d->idVendor,d->idProduct);
+ if(d->bDeviceClass==USB_CLASS_HUB){
+  ESP_LOGI("USB","skip hub %04x:%04x; waiting for the printer behind it",d->idVendor,d->idProduct);
+  usb_host_device_close(cl,dev);dev=NULL;stage("已跳过 USB 集线器，等待下游打印机");return OFF;
+ }
  device.vendor=d->idVendor;device.product=d->idProduct;stage("读取 USB 接口");
  if(usb_host_get_active_config_descriptor(dev,&cfg)!=ESP_OK)return FAIL;
  for(int i=0;i<cfg->bNumInterfaces&&!ep;i++){
@@ -180,11 +184,12 @@ static void printer(void *arg){
  stage("启动 USB 主机");
  usb_host_config_t hc={.intr_flags=ESP_INTR_FLAG_LEVEL1};
  if(usb_host_install(&hc)!=ESP_OK){stage("USB 主机初始化失败");state=FAIL;vTaskDelete(NULL);return;}
- if(xTaskCreate(host,"host",4096,NULL,4,NULL)!=pdPASS){stage("USB 主机任务创建失败");state=FAIL;vTaskDelete(NULL);return;}
+ if(xTaskCreate(host,"host",6144,NULL,4,NULL)!=pdPASS){stage("USB 主机任务创建失败");state=FAIL;vTaskDelete(NULL);return;}
  usb_host_client_config_t cc={.max_num_event_msg=6,.async={.client_event_callback=client}};
  ESP_ERROR_CHECK(usb_host_client_register(&cc,&cl));
- stage("等待 USB 打印机");
- for(;;){
+  stage("等待 USB 打印机");
+  int64_t next_scan=0;
+  for(;;){
   usb_host_client_handle_events(cl,10);
   if(removed){
    state=OFF;
@@ -192,7 +197,13 @@ static void printer(void *arg){
    if(xQueueReceive(queue,&orphan,0)){web_finish(orphan.ticket,false);free(orphan.p);}
    if(!detach()){vTaskDelay(pdMS_TO_TICKS(30));continue;}
   }
-  if(addr&&!dev){int a=addr;addr=0;state=START;state=init_device(a);}
+  if(!dev&&!addr&&esp_timer_get_time()>=next_scan){
+   uint8_t list[8];int n=0;
+   if(usb_host_device_addr_list_fill(8,list,&n)==ESP_OK)
+    for(int i=0;i<n;i++)if(list[i]!=skip_addr){addr=list[i];break;}
+   next_scan=esp_timer_get_time()+500000;
+  }
+  if(addr&&!dev){int a=addr;addr=0;state=START;state=init_device(a);if(state==OFF)skip_addr=a;}
   if(state==NEED_DATA&&!removed){
    driver_id_t d=driver_for(device.vendor,device.product);
    const driver_entry_t *e=driver_lookup(d);

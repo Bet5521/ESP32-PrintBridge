@@ -39,7 +39,7 @@ Copy-Item "$bk\printbridge-private.pem","$bk\printbridge-public.pem" D:\workbudd
 - 旧固件也无法接受工程名不同的镜像。
 
 所以升级路径是：**先用 USB 整机烧一次新版合并镜像 → 之后所有后续版本都能用本流程签 `.ota` 无线升级。**
-本 README 同级的 `ESP32S3-M1005-PrintBridge-16MB.bin` 已经是用新公钥、新工程名（`hpm1005mfplan`）、版本 `2.4.3` 编出来的，直接烧它即可完成切换。
+本 README 同级的 `ESP32S3-M1005-PrintBridge-16MB.bin` 已经是用新公钥、新工程名（`hpm1005mfplan`）、版本 `2.4.4` 编出来的，直接烧它即可完成切换。
 
 ## 3. 签一个新版本（日常 5 步）
 

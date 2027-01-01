@@ -1,5 +1,11 @@
 # 版本记录
 
+## 2.4.4 · USB Hub 兼容修复
+
+- 修复打印机经 USB 2.0 Hub 串联时无法识别的问题：此前固件只处理根端口上的第一个 USB 设备，若最先枚举到的是 Hub（如 `214B:7250`，Huasheng USB2.0 HUB），会停在「未找到标准 USB 打印接口或输出端点」，真正的打印机（`03F0:3B17`）不会被枚举。
+- 开启 ESP-IDF 外部 Hub 支持（`CONFIG_USB_HOST_HUBS_SUPPORTED` + `CONFIG_USB_HOST_HUB_MULTI_LEVEL`）：Hub 自身由 USB Host 库接管，下游打印机照常作为新设备上报；固件另加 Hub 类设备自动跳过、空闲地址列表重扫（500 ms）与失败地址记忆，插拔后可重新发现打印机；USB 主机任务栈 4096 → 6144。
+- 版本号 2.4.4；重新签名 `dist/PrintBridge-v2.4.4.ota` 与整机镜像 `ESP32S3-M1005-PrintBridge-16MB.bin`（SHA256 见 [M1005 说明](docs/M1005-XQX.md)）。
+
 ## 2.4.3 · M1005 XQX fork 版
 
 - 工程名由 `hp1020lan` 改为 `hpm1005mfplan`，构建产物为 `build/hpm1005mfplan.bin`；`sign.py`、`tools/release.py` 与 `README` 同步更新，`tools/install.py` 的迁移检查同时接受新旧工程名。
