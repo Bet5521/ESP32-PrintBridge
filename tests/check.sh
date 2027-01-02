@@ -11,6 +11,7 @@ done
 cc -O2 -Wall -Wextra -Werror tests/xqx.c main/drivers/hp1020/jbig_ar.c -o tests/xqx
 tests/xqx
 node tests/web.cjs "$@"
+node tests/xqxjs.cjs
 node tests/panel.cjs "$@"
 python3 tests/regressions.py "$@"
 bash tests/run.sh

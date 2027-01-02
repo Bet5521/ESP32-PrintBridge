@@ -376,7 +376,8 @@ function raster(){
  if(v<m[(line&3)*4+(col&3)]*16+8)bits[o]|=128>>(col&7)}
  }
  }}
- return laser(bits,4960,7016,new Date().toISOString().replace(/\D/g,'').slice(0,14))
+ const enc=lastReport&&(lastReport.driver==='hpm1005'||lastReport.printLanguage==='XQX')?xqx:laser;
+ return enc(bits,4960,7016,new Date().toISOString().replace(/\D/g,'').slice(0,14))
 }
 async function printPages(pages,single){
  if(busy||!pages.length)return;

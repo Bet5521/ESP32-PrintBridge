@@ -1,6 +1,6 @@
 // GPL-2.0-or-later. JS port of UtkarshChandel/hp1020-macos-driver (jbig.rs, zjs.rs).
 // QM probability states from JBIG-KIT / T.82.
-function laser(bits,w,h,stamp){
+function jbigPage(bits,w,h){
 const LSZ=[
     0x5a1d, 0x2586, 0x1114, 0x080b, 0x03d8, 0x01da, 0x00e5, 0x006f,
     0x0036, 0x001a, 0x000d, 0x0006, 0x0003, 0x0001, 0x5a7f, 0x3f25,
@@ -94,6 +94,11 @@ const NLPS=[
    if(out.length>start&&out.at(-1)===255)out.push(0);
    out.push(255,2);
  }
+ return {out,cols};
+}
+// HP LaserJet 1018/1020/1022 ZjStream (JZJZ) wire format.
+function laser(bits,w,h,stamp){
+ const {out,cols}=jbigPage(bits,w,h);
  const chunks=[],uel='\x1b%-12345X';
  const word=v=>[v>>>24,v>>>16&255,v>>>8&255,v&255];
  const bytes=a=>chunks.push(Uint8Array.from(a));
@@ -113,5 +118,58 @@ const NLPS=[
    rec(5,[],part.length);bytes(part);
  }
  rec(6);rec(3);rec(1);text(uel+'@PJL EOJ\n'+uel);
+ return new Blob(chunks);
+}
+// HP LaserJet M1005 MFP (and other XQX models) wire format, byte-compatible
+// with main/drivers/hp1020/raster.c XQX_MODE=1 / OpenPrinting foo2xqx.
+function xqx(bits,w,h,stamp){
+ const {out,cols}=jbigPage(bits,w,h);
+ const uel='\x1b%-12345X',chunks=[];
+ const u32=v=>[v>>>24,(v>>>16)&255,(v>>>8)&255,v&255];
+ const bytes=a=>chunks.push(Uint8Array.from(a));
+ const text=s=>chunks.push(new TextEncoder().encode(s));
+ const chunk=(t,n)=>bytes([...u32(t),...u32(n)]);
+ const item=(t,v)=>bytes([...u32(t),...u32(4),...u32(v)]);
+ text(uel+'@PJL JOB\n@PJL SET JAMRECOVERY=OFF\n@PJL SET DENSITY=3\n@PJL SET ECONOMODE=OFF\n@PJL SET RET=MEDIUM\n@PJL INFO STATUS\n@PJL USTATUS DEVICE = ON\n@PJL USTATUS JOB = ON\n@PJL USTATUS PAGE = ON\n@PJL USTATUS TIMED = 30\n@PJL SET JOBATTR="JobAttr4='+stamp+'"\x00'+uel+',XQX');
+ chunk(1,7);                                   // XQX_START_DOC
+ item(0x80000000,84);
+ item(0x10000005,1);
+ item(0x10000001,0);
+ item(0x10000002,0);                           // XQXI_DMDUPLEX = off
+ item(0x10000000,0);
+ item(0x10000003,1);
+ item(0x80000001,0xdeadbeef);
+ chunk(3,15);                                  // XQX_START_PAGE
+ item(0x80000000,180);
+ item(0x20000005,1);                           // XQXI_COPIES
+ item(0x20000006,7);                           // XQXI_DMDEFAULTSOURCE = DMBIN_AUTO
+ item(0x20000000,1);                           // XQXI_DMMEDIATYPE = DMMEDIA_PLAIN
+ item(0x20000007,1);
+ item(0x20000008,600);                         // XQXI_RESOLUTION_X
+ item(0x20000009,600);                         // XQXI_RESOLUTION_Y
+ item(0x2000000d,cols);                        // XQXI_RASTER_X
+ item(0x2000000e,h);                           // XQXI_RASTER_Y
+ item(0x2000000a,1);                           // XQXI_VIDEO_BPP
+ item(0x2000000f,w);                           // XQXI_VIDEO_X
+ item(0x20000010,h);                           // XQXI_VIDEO_Y
+ item(0x20000011,0);                           // XQXI_ECONOMODE
+ item(0x20000001,9);                           // XQXI_DMPAPER = DMPAPER_A4
+ item(0x80000001,0xdeadbeef);
+ const n=out.length,m=Math.ceil(n/65536);
+ for(let i=0;i<m;i++){
+  const start=i*65536,len=i===m-1?n-start:65536;
+  chunk(5,4);                                  // XQX_START_PLANE
+  item(0x80000000,i?48:64);
+  item(0x40000000,0);
+  if(i)item(0x40000003,1);
+  else bytes([...u32(0x40000002),...u32(20),...u32(256),...u32(cols),...u32(h),...u32(128),...u32(0x035c)]); // XQXI_BIH
+  item(0x80000001,0xdeadbeef);
+  chunk(7,len);                                // XQX_JBIG
+  bytes(out.slice(start,start+len));
+  chunk(6,0);                                  // XQX_END_PLANE
+ }
+ chunk(4,0);                                    // XQX_END_PAGE
+ chunk(2,0);                                    // XQX_END_DOC
+ text(uel+'@PJL EOJ\n'+uel);
  return new Blob(chunks);
 }
