@@ -20,6 +20,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -106,26 +107,32 @@ def find_release(repo, tag, token):
         return None
 
 
-def public_check(repo, tag, ver, ota):
-    """Mimic the firmware's selection: public API, non-draft/prerelease, matching names."""
-    req = urllib.request.Request("%s/repos/%s/releases?per_page=5" % (API, repo),
-                                 headers={"Accept": "application/vnd.github+json",
-                                          "User-Agent": "PrintBridge-release-tool"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        rels = json.loads(r.read())
+def public_check(repo, tag, ver, ota, tries=6):
+    """Mimic the firmware's selection: public API, non-draft/prerelease, matching names.
+    The unauthenticated endpoint can lag a few seconds behind a just-published release."""
     want_tag, want_asset = "v" + ver, "PrintBridge-v%s.ota" % ver
     asset_url = None
-    for rel in rels:
-        if rel.get("draft") or rel.get("prerelease"):
-            continue
-        if rel.get("tag_name") != want_tag:
-            continue
-        for a in rel.get("assets", []):
-            if a.get("name", "").lower() == want_asset.lower():
-                asset_url = a.get("browser_download_url")
+    for attempt in range(tries):
+        req = urllib.request.Request("%s/repos/%s/releases?per_page=5" % (API, repo),
+                                     headers={"Accept": "application/vnd.github+json",
+                                              "User-Agent": "PrintBridge-release-tool"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            rels = json.loads(r.read())
+        for rel in rels:
+            if rel.get("draft") or rel.get("prerelease"):
+                continue
+            if rel.get("tag_name") != want_tag:
+                continue
+            for a in rel.get("assets", []):
+                if a.get("name", "").lower() == want_asset.lower():
+                    asset_url = a.get("browser_download_url")
+                    break
+            if asset_url:
                 break
         if asset_url:
             break
+        if attempt + 1 < tries:
+            time.sleep(5)
     if not asset_url:
         raise SystemExit("public API check failed: no published release %s with asset %s" % (want_tag, want_asset))
     with urllib.request.urlopen(urllib.request.Request(asset_url, headers={"User-Agent": "PrintBridge-release-tool"}),
